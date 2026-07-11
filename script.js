@@ -149,6 +149,52 @@
     }
   }
 
+  function initRandomDog() {
+    const dogBtn = document.getElementById("dog-btn");
+    const dogImg = document.getElementById("hero-dog-img");
+    const dogFrame = document.getElementById("hero-dog-frame");
+    if (!dogBtn || !dogImg || !dogFrame) return;
+
+    const API_URL = "https://dog.ceo/api/breeds/image/random";
+
+    async function fetchRandomDog() {
+      dogBtn.disabled = true;
+      dogBtn.textContent = "載入中…";
+
+      try {
+        const response = await fetch(API_URL);
+        if (!response.ok) throw new Error("fetch failed");
+
+        const data = await response.json();
+        if (data.status !== "success" || !data.message) {
+          throw new Error("invalid response");
+        }
+
+        await new Promise(function (resolve, reject) {
+          dogImg.onload = resolve;
+          dogImg.onerror = reject;
+          dogImg.src = data.message;
+        });
+
+        const breed = data.message
+          .split("/")
+          .slice(-2, -1)[0]
+          .replace(/-/g, " ");
+
+        dogImg.alt = "隨機狗狗：" + breed;
+        dogImg.hidden = false;
+        dogFrame.classList.add("has-dog");
+        dogBtn.textContent = "隨機狗狗";
+      } catch {
+        dogBtn.textContent = "再試一次";
+      } finally {
+        dogBtn.disabled = false;
+      }
+    }
+
+    dogBtn.addEventListener("click", fetchRandomDog);
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initTheme();
     if (themeToggle) {
@@ -158,5 +204,6 @@
     initSmoothScroll();
     initReveal();
     initYear();
+    initRandomDog();
   });
 })();
